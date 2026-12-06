@@ -68,7 +68,7 @@
   }
   figcaption { margin-top: 1rem; }
   .titre { font-style: italic; font-weight: 400; font-size: 1.1rem; }
-  .annee { color: var(--discret); font-size: .95rem; }
+  .infos { color: var(--discret); font-size: .95rem; }
 
   button:focus-visible, dialog button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
@@ -92,9 +92,9 @@
     gap: 1rem;
   }
   .vue img { max-width: 100%; max-height: 100%; min-height: 0; object-fit: contain; align-self: center; }
-  .vue p { margin: 0; text-align: center; }
-  .vue .titre { font-size: 1.2rem; }
-  .vue .annee { color: #b9bcc2; }
+  .vue .legende { text-align: center; }
+  .vue .titre { display: block; font-size: 1.2rem; }
+  .vue .infos { display: block; color: #b9bcc2; }
   .fermer {
     position: absolute;
     top: 1rem; right: 1rem;
@@ -120,7 +120,7 @@
 <body>
 
 <header>
-  <h1>Toiles de Marie-Claire BINET </h1>
+  <h1>Toiles de Marie-Claire BINET</h1>
   <p>Peintures à l’huile et à l’acrylique. Touchez une toile pour l’agrandir.</p>
 </header>
 
@@ -134,32 +134,58 @@
   <button class="fermer" id="fermer" type="button">Fermer</button>
   <div class="vue">
     <img id="grande" alt="">
-    <p><span class="titre" id="grandTitre"></span><br><span class="annee" id="grandAnnee"></span></p>
+    <div class="legende">
+      <span class="titre" id="grandTitre"></span>
+      <span class="infos" id="grandInfos" hidden></span>
+    </div>
   </div>
 </dialog>
 
 <script>
-  // ───────────────────────────────────────────────
-  // POUR AJOUTER UNE TOILE : copiez une ligne ci-dessous,
-  // puis changez le titre, l’année et le nom du fichier image.
-  // Les photos se trouvent dans le dossier « images ».
-  // ───────────────────────────────────────────────
+  // ───────────────────────────────────────────────────────────
+  // LES DONNÉES CI-DESSOUS SONT GÉNÉRÉES PAR LE SCRIPT
+  // « mettre_a_jour_galerie.py » à partir du tableur.
+  // Ne les modifiez pas ici : modifiez le tableur, puis lancez le script.
+  // ───────────────────────────────────────────────────────────
+  // DEBUT-TOILES (ne pas supprimer cette ligne)
   const toiles = [
-    { titre: "Champagne en automne", annee: 2003, fichier: "images/1.jpg" },
-    { titre: "Les côtes anglaises", annee: 2000, fichier: "images/2.jpg" },
-    { titre: "Printemps hesbignon", annee: , fichier: "images/3.jpg" },
-    { titre: "Regard", annee: 2004, fichier: "images/4.jpg" }
+    { titre: "Champagne en automne", annee: 2003, dimensions: "", fichier: "images/1.jpg" },
+    { titre: "Les côtes anglaises", annee: 2000, dimensions: "", fichier: "images/2.jpg" },
+    { titre: "Printemps hesbignon", annee: "", dimensions: "", fichier: "images/3.jpg" },
+    { titre: "Regard et Hoggar web", annee: 2004, dimensions: "", fichier: "images/4.jpg" },
+    { titre: "Fous de bassan", annee: 2026, dimensions: "", fichier: "images/5.jpg" },
+    { titre: "L'orage", annee: 2011, dimensions: "", fichier: "images/6.jpg" },
+    { titre: "Bateau ivre", annee: 2009, dimensions: "", fichier: "images/7.jpg" },
+    { titre: "Goutte", annee: 2011, dimensions: "", fichier: "images/8.jpg" },
+    { titre: "Bleu et jaune", annee: "", dimensions: "", fichier: "images/9.jpg" },
+    { titre: "Luberon", annee: "", dimensions: "", fichier: "images/10.jpg" }
   ];
+  // FIN-TOILES (ne pas supprimer cette ligne)
 
   const galerie = document.getElementById("galerie");
   const dlg = document.getElementById("agrandi");
   const grande = document.getElementById("grande");
 
+  // Année et dimensions : affichées seulement si elles sont renseignées.
+  function infos(t) {
+    const morceaux = [];
+    if (t.annee) morceaux.push(t.annee);
+    if (t.dimensions) morceaux.push(t.dimensions);
+    return morceaux.join(" · ");
+  }
+
+  function texteAlt(t) {
+    return t.annee ? t.titre + ", " + t.annee : t.titre;
+  }
+
   function ouvrir(t) {
     grande.src = t.fichier;
-    grande.alt = t.titre + ", " + t.annee;
+    grande.alt = texteAlt(t);
     document.getElementById("grandTitre").textContent = t.titre;
-    document.getElementById("grandAnnee").textContent = t.annee;
+    const zone = document.getElementById("grandInfos");
+    const texte = infos(t);
+    zone.textContent = texte;
+    zone.hidden = !texte;
     dlg.showModal();
   }
 
@@ -172,7 +198,7 @@
 
     const img = document.createElement("img");
     img.src = t.fichier;
-    img.alt = t.titre + ", " + t.annee;
+    img.alt = texteAlt(t);
     img.loading = "lazy";
     img.addEventListener("error", function () {
       bouton.className = "cadre vide";
@@ -186,11 +212,15 @@
     const titre = document.createElement("div");
     titre.className = "titre";
     titre.textContent = t.titre;
-    const annee = document.createElement("div");
-    annee.className = "annee";
-    annee.textContent = t.annee;
     leg.appendChild(titre);
-    leg.appendChild(annee);
+
+    const texte = infos(t);
+    if (texte) {
+      const ligne = document.createElement("div");
+      ligne.className = "infos";
+      ligne.textContent = texte;
+      leg.appendChild(ligne);
+    }
 
     fig.appendChild(bouton);
     fig.appendChild(leg);
