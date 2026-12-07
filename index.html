@@ -42,15 +42,18 @@
     max-width: 62rem;
     margin: 0 auto;
     padding: 1.5rem 1.5rem 5rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-end; /* les légendes s'alignent sur une même ligne */
     gap: 3.5rem 2.5rem;
-    align-items: end; /* les toiles reposent sur une même ligne, comme accrochées */
   }
   figure { margin: 0; }
+  figure.seule { flex: 0 0 100%; display: flex; justify-content: center; } /* toile longue : seule sur sa ligne */
+  .bloc { min-width: 9rem; max-width: 100%; }
   .cadre {
     display: block;
-    width: 100%;
+    max-width: 100%;
     padding: 0;
     border: 0;
     background: #dcdde0;
@@ -149,22 +152,40 @@
   // ───────────────────────────────────────────────────────────
   // DEBUT-TOILES (ne pas supprimer cette ligne)
   const toiles = [
-    { titre: "Champagne en automne", annee: 2003, dimensions: "", fichier: "images/1.jpg" },
-    { titre: "Les côtes anglaises", annee: 2000, dimensions: "", fichier: "images/2.jpg" },
-    { titre: "Printemps hesbignon", annee: "", dimensions: "", fichier: "images/3.jpg" },
-    { titre: "Regard et Hoggar web", annee: 2004, dimensions: "", fichier: "images/4.jpg" },
-    { titre: "Fous de bassan", annee: 2026, dimensions: "", fichier: "images/5.jpg" },
-    { titre: "L'orage", annee: 2011, dimensions: "", fichier: "images/6.jpg" },
-    { titre: "Bateau ivre", annee: 2009, dimensions: "", fichier: "images/7.jpg" },
-    { titre: "Goutte", annee: 2011, dimensions: "", fichier: "images/8.jpg" },
-    { titre: "Bleu et jaune", annee: "", dimensions: "", fichier: "images/9.jpg" },
-    { titre: "Luberon", annee: "", dimensions: "", fichier: "images/10.jpg" }
+    { titre: "Champagne en automne", annee: 2003, dimensions: "80 × 40 cm", larg: 80, haut: 40, fichier: "images/1.jpg" },
+    { titre: "Les côtes anglaises", annee: 2000, dimensions: "60 × 50 cm", larg: 60, haut: 50, fichier: "images/2.jpg" },
+    { titre: "Printemps hesbignon", annee: "", dimensions: "60 × 50 cm", larg: 60, haut: 50, fichier: "images/3.jpg" },
+    { titre: "Regard", annee: 2004, dimensions: "30 × 40 cm", larg: 30, haut: 40, fichier: "images/4.jpg" },
+    { titre: "Fous de bassan", annee: 2026, dimensions: "50 × 50 cm", larg: 50, haut: 50, fichier: "images/5.jpg" },
+    { titre: "L'orage", annee: 2011, dimensions: "100 × 80 cm", larg: 100, haut: 80, fichier: "images/6.jpg" },
+    { titre: "Bateau ivre", annee: 2009, dimensions: "40 × 60 cm", larg: 40, haut: 60, fichier: "images/7.jpg" },
+    { titre: "Goutte", annee: 2011, dimensions: "50 × 70 cm", larg: 50, haut: 70, fichier: "images/8.jpg" },
+    { titre: "Bleu et jaune", annee: "", dimensions: "120 × 40 cm", larg: 120, haut: 40, fichier: "images/9.jpg" },
+    { titre: "Luberon", annee: "", dimensions: "40 × 30 cm", larg: 40, haut: 30, fichier: "images/10.jpg" },
+    { titre: "Lever de soleil Piton de la Fournaise", annee: 2026, dimensions: "30 × 40 cm", larg: 30, haut: 40, fichier: "images/11.jpg" },
+    { titre: "Solitude", annee: "", dimensions: "120 × 40 cm", larg: 120, haut: 40, fichier: "images/12.jpg" },
+    { titre: "Mouvements", annee: 2009, dimensions: "80 × 60 cm", larg: 80, haut: 60, fichier: "images/13.jpg" },
+    { titre: "Tourbillon", annee: "", dimensions: "40 × 60 cm", larg: 40, haut: 60, fichier: "images/14.jpg" },
+    { titre: "Printemps", annee: "", dimensions: "80 × 100 cm", larg: 80, haut: 100, fichier: "images/15.jpg" },
+    { titre: "Révélation", annee: 2009, dimensions: "40 × 60 cm", larg: 40, haut: 60, fichier: "images/16.jpg" },
+    { titre: "Touareg", annee: "", dimensions: "60 × 80 cm", larg: 60, haut: 80, fichier: "images/17.jpg" },
+    { titre: "Enigme sacrée", annee: 2011, dimensions: "60 × 60 cm", larg: 60, haut: 60, fichier: "images/18.jpg" },
+    { titre: "Eclipse", annee: 2026, dimensions: "20 × 20 cm", larg: 20, haut: 20, fichier: "images/19.jpg" },
+    { titre: "Les cerfs-volants", annee: 2008, dimensions: "100 × 80 cm", larg: 100, haut: 80, fichier: "images/20.jpg" },
+    { titre: "Ile sous la pluie", annee: "", dimensions: "40 × 60 cm", larg: 40, haut: 60, fichier: "images/21.jpg" },
+    { titre: "A Venise", annee: "", dimensions: "30 × 40 cm", larg: 30, haut: 40, fichier: "images/22.jpg" }
   ];
   // FIN-TOILES (ne pas supprimer cette ligne)
+
+  // ── Réglages de la mise à l'échelle (1 centimètre réel = même longueur à l'écran) ──
+  const ECHELLE_MAX = 7;         // pixels par centimètre au maximum
+  const LARGEUR_SEULE_CM = 110;  // les toiles au moins aussi larges sont seules sur leur ligne
+  const LARGEUR_DEFAUT_CM = 40;  // largeur supposée quand les dimensions ne sont pas connues
 
   const galerie = document.getElementById("galerie");
   const dlg = document.getElementById("agrandi");
   const grande = document.getElementById("grande");
+  const elements = [];
 
   // Année et dimensions : affichées seulement si elles sont renseignées.
   function infos(t) {
@@ -189,17 +210,46 @@
     dlg.showModal();
   }
 
+  // Donne à chaque toile une largeur proportionnelle à sa largeur réelle.
+  function disposer() {
+    if (!elements.length) return;
+    const style = getComputedStyle(galerie);
+    const place = galerie.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const plusLarge = Math.max.apply(null, elements.map(function (e) { return e.larg; }));
+    const echelle = Math.min(ECHELLE_MAX, place / plusLarge);
+    elements.forEach(function (e) {
+      const px = Math.floor(e.larg * echelle);
+      e.bouton.style.width = px + "px";
+      e.bloc.style.width = px + "px";
+      e.fig.classList.toggle("seule", e.larg >= LARGEUR_SEULE_CM);
+    });
+  }
+
   toiles.forEach(function (t) {
+    const e = { larg: t.larg || LARGEUR_DEFAUT_CM };
     const fig = document.createElement("figure");
+    const bloc = document.createElement("div");
+    bloc.className = "bloc";
     const bouton = document.createElement("button");
     bouton.type = "button";
     bouton.className = "cadre";
     bouton.setAttribute("aria-label", "Agrandir : " + t.titre);
+    // Place réservée avant le chargement de la photo, d'après les dimensions réelles.
+    bouton.style.aspectRatio = (t.larg && t.haut) ? t.larg + " / " + t.haut : "4 / 5";
 
     const img = document.createElement("img");
     img.src = t.fichier;
     img.alt = texteAlt(t);
     img.loading = "lazy";
+    img.addEventListener("load", function () {
+      bouton.style.aspectRatio = "";
+      // Sécurité : si la photo est à l'inverse des dimensions annoncées, on inverse.
+      const paysage = img.naturalWidth > img.naturalHeight;
+      if (t.larg && t.haut && t.larg !== t.haut && img.naturalWidth !== img.naturalHeight && paysage !== (t.larg > t.haut)) {
+        e.larg = t.haut;
+      }
+      disposer();
+    });
     img.addEventListener("error", function () {
       bouton.className = "cadre vide";
       bouton.disabled = true;
@@ -222,10 +272,16 @@
       leg.appendChild(ligne);
     }
 
-    fig.appendChild(bouton);
-    fig.appendChild(leg);
+    bloc.appendChild(bouton);
+    bloc.appendChild(leg);
+    fig.appendChild(bloc);
     galerie.appendChild(fig);
+    e.fig = fig; e.bloc = bloc; e.bouton = bouton;
+    elements.push(e);
   });
+
+  disposer();
+  window.addEventListener("resize", disposer);
 
   document.getElementById("fermer").addEventListener("click", function () { dlg.close(); });
   dlg.addEventListener("click", function (e) { if (e.target === dlg) dlg.close(); });
